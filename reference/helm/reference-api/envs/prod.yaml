@@ -1,0 +1,11 @@
+replicaCount: 3
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 10
+resources:
+  requests:
+    cpu: 300m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

@@ -1,0 +1,31 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: reference-api-operations
+  labels:
+    app.kubernetes.io/name: reference-api
+spec:
+  groups:
+    - name: reference-api.availability
+      rules:
+        - alert: ReferenceApiTargetMissing
+          expr: up{job="reference-api"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Reference API monitoring target is unavailable
+        - alert: ReferenceApiCpuThrottling
+          expr: sum(rate(container_cpu_cfs_throttled_seconds_total{container="reference-api"}[5m])) > 0.10
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Sustained CPU throttling detected
+        - alert: ReferenceApiMemoryNearLimit
+          expr: max(container_memory_working_set_bytes{container="reference-api"}) / max(kube_pod_container_resource_limits{container="reference-api",resource="memory"}) > 0.85
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Container memory usage exceeds 85 percent of configured limit

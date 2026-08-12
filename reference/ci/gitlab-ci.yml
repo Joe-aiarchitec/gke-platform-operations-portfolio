@@ -1,0 +1,24 @@
+stages:
+  - validate
+  - package
+
+image: alpine/helm:3.16.2
+
+lint-and-render:
+  stage: validate
+  script:
+    - helm lint helm/reference-api
+    - for environment in demo stage prod; do helm template reference-api helm/reference-api -f helm/reference-api/envs/${environment}.yaml > rendered-${environment}.yaml; done
+  artifacts:
+    paths:
+      - rendered-*.yaml
+    expire_in: 7 days
+
+package-chart:
+  stage: package
+  needs: [lint-and-render]
+  script:
+    - helm package helm/reference-api
+  artifacts:
+    paths:
+      - reference-api-*.tgz
